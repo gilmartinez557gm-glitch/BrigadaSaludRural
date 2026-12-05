@@ -60,7 +60,7 @@ public class AtencionTests
     }
 
     [Fact]
-    public void TieneAlerta_CuandoPresionEs160Sobre85_DebeSerFalse()
+    public void TieneAlerta_CuandoPresionEs160Sobre85_DebeSerTrue()
     {
         // Arrange
         var atencion = new Atencion
@@ -74,11 +74,11 @@ public class AtencionTests
         var resultado = atencion.TieneAlerta;
 
         // Assert
-        Assert.False(resultado);
+        Assert.True(atencion.TieneAlerta);
     }
 
     [Fact]
-    public void TieneAlerta_CuandoPresionEs135Sobre100_DebeSerFalse()
+    public void TieneAlerta_CuandoPresionEs135Sobre100_DebeSerTrue()
     {
         // Arrange
         var atencion = new Atencion
@@ -92,7 +92,7 @@ public class AtencionTests
         var resultado = atencion.TieneAlerta;
 
         // Assert
-        Assert.False(resultado);
+        Assert.True(atencion.TieneAlerta);
     }
 
 

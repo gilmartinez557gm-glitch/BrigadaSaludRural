@@ -25,7 +25,7 @@ public class Atencion
     public DateOnly? ProximoControl { get; set; }
 
     public bool TieneAlerta => TemperaturaC >= 38.0m ||
-        (PresionSistolica >= 140 && PresionDiastolica >= 90);
+        (PresionSistolica >= 140 || PresionDiastolica >= 90);
 
     public int AtendidoPorId { get; set; }
 
