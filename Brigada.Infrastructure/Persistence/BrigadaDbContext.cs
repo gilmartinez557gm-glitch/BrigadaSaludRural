@@ -27,6 +27,7 @@ public class BrigadaDbContext : DbContext
         {
             if (entry.State == EntityState.Added)
             {
+                entry.Entity.FechaRegistro = fechaActual;
                 entry.Entity.FechaCreacion = fechaActual;
                 entry.Entity.FechaModificacion = null;
             }
@@ -34,6 +35,8 @@ public class BrigadaDbContext : DbContext
             {
                 entry.Entity.FechaModificacion = fechaActual;
 
+                // Proteger las fechas originales del registro.
+                entry.Property(p => p.FechaRegistro).IsModified = false;
                 entry.Property(p => p.FechaCreacion).IsModified = false;
             }
         }
