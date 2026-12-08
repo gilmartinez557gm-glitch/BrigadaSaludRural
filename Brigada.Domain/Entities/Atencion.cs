@@ -7,6 +7,9 @@ public class Atencion
     public Guid PacienteId { get; set; }
 
     public DateTime FechaAtencion { get; set; }
+    public DateTime FechaCreacion { get; set; }
+
+    public DateTime? FechaModificacion { get; set; }
 
     public int PresionSistolica { get; set; }
 

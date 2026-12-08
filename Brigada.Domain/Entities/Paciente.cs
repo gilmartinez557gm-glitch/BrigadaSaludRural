@@ -27,6 +27,9 @@ public class Paciente
     public double? Longitud { get; set; }
 
     public DateTime FechaRegistro { get; set; }
+    public DateTime FechaCreacion { get; set; }
+
+    public DateTime? FechaModificacion { get; set; }
 
     public Comunidad? Comunidad { get; set; }
 

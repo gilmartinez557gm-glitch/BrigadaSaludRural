@@ -18,6 +18,44 @@ public class BrigadaDbContext : DbContext
 
     public DbSet<Usuario> Usuarios => Set<Usuario>();
 
+    public override async Task<int> SaveChangesAsync(
+    CancellationToken cancellationToken = default)
+    {
+        var fechaActual = DateTime.UtcNow;
+
+        foreach (var entry in ChangeTracker.Entries<Paciente>())
+        {
+            if (entry.State == EntityState.Added)
+            {
+                entry.Entity.FechaCreacion = fechaActual;
+                entry.Entity.FechaModificacion = null;
+            }
+            else if (entry.State == EntityState.Modified)
+            {
+                entry.Entity.FechaModificacion = fechaActual;
+
+                entry.Property(p => p.FechaCreacion).IsModified = false;
+            }
+        }
+
+        foreach (var entry in ChangeTracker.Entries<Atencion>())
+        {
+            if (entry.State == EntityState.Added)
+            {
+                entry.Entity.FechaCreacion = fechaActual;
+                entry.Entity.FechaModificacion = null;
+            }
+            else if (entry.State == EntityState.Modified)
+            {
+                entry.Entity.FechaModificacion = fechaActual;
+
+                entry.Property(a => a.FechaCreacion).IsModified = false;
+            }
+        }
+
+        return await base.SaveChangesAsync(cancellationToken);
+    }
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
@@ -96,6 +134,14 @@ public class BrigadaDbContext : DbContext
             .Property(p => p.FechaRegistro)
             .HasColumnType("datetime2");
 
+        modelBuilder.Entity<Paciente>()
+            .Property(p => p.FechaCreacion)
+            .HasColumnType("datetime2");
+
+        modelBuilder.Entity<Paciente>()
+            .Property(p => p.FechaModificacion)
+            .HasColumnType("datetime2");
+
         // Tipos de fecha de Atención
         modelBuilder.Entity<Atencion>()
             .Property(a => a.FechaAtencion)
@@ -104,6 +150,14 @@ public class BrigadaDbContext : DbContext
         modelBuilder.Entity<Atencion>()
             .Property(a => a.ProximoControl)
             .HasColumnType("date");
+
+        modelBuilder.Entity<Atencion>()
+            .Property(a => a.FechaCreacion)
+            .HasColumnType("datetime2");
+
+        modelBuilder.Entity<Atencion>()
+            .Property(a => a.FechaModificacion)
+            .HasColumnType("datetime2");
 
         // Configuración de Comunidad
         modelBuilder.Entity<Comunidad>()
