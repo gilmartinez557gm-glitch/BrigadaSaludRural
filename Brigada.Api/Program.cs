@@ -25,6 +25,16 @@ builder.Services.AddDbContext<BrigadaDbContext>(options =>
 builder.Services.AddOpenApi();
 
 var app = builder.Build();
+// Inicialización de usuarios.
+// Se habilitará después de crear y aplicar la migración.
+
+// using (var scope = app.Services.CreateScope())
+// {
+//     var initializer = scope.ServiceProvider
+//         .GetRequiredService<DbInitializer>();
+//
+//     await initializer.InitializeAsync();
+// }
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
