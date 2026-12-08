@@ -84,11 +84,39 @@ public class BrigadaDbContext : DbContext
 
         modelBuilder.Entity<Paciente>()
             .Property(p => p.FotoBase64)
+            .HasColumnType("nvarchar(max)")
             .IsRequired();
+
+        // Tipos de fecha de Paciente
+        modelBuilder.Entity<Paciente>()
+            .Property(p => p.FechaNacimiento)
+            .HasColumnType("date");
+
+        modelBuilder.Entity<Paciente>()
+            .Property(p => p.FechaRegistro)
+            .HasColumnType("datetime2");
+
+        // Tipos de fecha de Atención
+        modelBuilder.Entity<Atencion>()
+            .Property(a => a.FechaAtencion)
+            .HasColumnType("datetime2");
+
+        modelBuilder.Entity<Atencion>()
+            .Property(a => a.ProximoControl)
+            .HasColumnType("date");
 
         // Configuración de Comunidad
         modelBuilder.Entity<Comunidad>()
             .HasKey(c => c.Id);
+
+        modelBuilder.Entity<Comunidad>().HasData(
+            new Comunidad { Id = 1, Nombre = "El Níspero" },
+            new Comunidad { Id = 2, Nombre = "Ilama" },
+            new Comunidad { Id = 3, Nombre = "Chinda" },
+            new Comunidad { Id = 4, Nombre = "Naranjito" },
+            new Comunidad { Id = 5, Nombre = "Gualala" },
+            new Comunidad { Id = 6, Nombre = "Trinidad" }
+);
 
         modelBuilder.Entity<Comunidad>()
             .Property(c => c.Nombre)
