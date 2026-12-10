@@ -19,8 +19,7 @@ public class BrigadaDbContext : DbContext
 
     public DbSet<Usuario> Usuarios => Set<Usuario>();
 
-    public override async Task<int> SaveChangesAsync(
-    CancellationToken cancellationToken = default)
+    private void AplicarAuditoria()
     {
         var fechaActual = DateTime.UtcNow;
 
@@ -36,7 +35,6 @@ public class BrigadaDbContext : DbContext
             {
                 entry.Entity.FechaModificacion = fechaActual;
 
-                // Proteger las fechas originales del registro.
                 entry.Property(p => p.FechaRegistro).IsModified = false;
                 entry.Property(p => p.FechaCreacion).IsModified = false;
             }
@@ -56,9 +54,20 @@ public class BrigadaDbContext : DbContext
                 entry.Property(a => a.FechaCreacion).IsModified = false;
             }
         }
+    }
+    public override int SaveChanges()
+    {
+        AplicarAuditoria();
+        return base.SaveChanges();
+    }
 
+    public override async Task<int> SaveChangesAsync(
+        CancellationToken cancellationToken = default)
+    {
+        AplicarAuditoria();
         return await base.SaveChangesAsync(cancellationToken);
     }
+
     protected override void ConfigureConventions(
     ModelConfigurationBuilder configurationBuilder)
     {

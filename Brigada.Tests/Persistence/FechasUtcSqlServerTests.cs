@@ -2,6 +2,7 @@
 using Brigada.Domain.Enums;
 using Brigada.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Data.SqlClient;
 
 namespace Brigada.Tests.Persistence;
 
@@ -16,12 +17,24 @@ public sealed class SqlServerFactAttribute : FactAttribute
         if (string.IsNullOrWhiteSpace(cadena))
         {
             Skip = $"Defina {Variable} con una base exclusiva de pruebas.";
+            return;
         }
-        else if (!cadena.Contains(
-            "BrigadaSaludRural_Pruebas",
-            StringComparison.OrdinalIgnoreCase))
+
+        try
         {
-            Skip = "La base debe ser BrigadaSaludRural_Pruebas.";
+            var conexion = new SqlConnectionStringBuilder(cadena);
+
+            if (!string.Equals(
+                conexion.InitialCatalog,
+                "BrigadaSaludRural_Pruebas",
+                StringComparison.OrdinalIgnoreCase))
+            {
+                Skip = "La base debe ser exactamente BrigadaSaludRural_Pruebas.";
+            }
+        }
+        catch (ArgumentException)
+        {
+            Skip = "La cadena de conexión no tiene un formato válido.";
         }
     }
 }
@@ -91,6 +104,7 @@ public class FechasUtcSqlServerTests
         }
 
         DateTime fechaCreacion;
+        DateTime fechaRegistro;
 
         await using (var context = CrearContexto())
         {
@@ -111,14 +125,31 @@ public class FechasUtcSqlServerTests
             Assert.Null(paciente.FechaModificacion);
 
             fechaCreacion = paciente.FechaCreacion;
+            fechaRegistro = paciente.FechaRegistro;
+
         }
 
         await using (var context = CrearContexto())
         {
-            var paciente = await context.Pacientes
-                .SingleAsync(p => p.Id == pacienteId);
+            var pacienteDesconectado = new Paciente
+            {
+                Id = pacienteId,
+                NombreCompleto = "Paciente Prueba",
+                FechaNacimiento = new DateOnly(1990, 1, 1),
+                Sexo = Sexo.Femenino,
+                ComunidadId = 1,
+                FotoBase64 = "AAAA",
+                Telefono = "9999-9999",
 
-            paciente.Telefono = "9999-9999";
+                // Fechas manipuladas intencionalmente para la prueba.
+                FechaCreacion = new DateTime(
+                    2000, 1, 1, 0, 0, 0, DateTimeKind.Utc),
+
+                FechaRegistro = new DateTime(
+                    2001, 1, 1, 0, 0, 0, DateTimeKind.Utc)
+            };
+
+            context.Pacientes.Update(pacienteDesconectado);
 
             await context.SaveChangesAsync();
         }
@@ -128,6 +159,13 @@ public class FechasUtcSqlServerTests
             var paciente = await context.Pacientes
                 .AsNoTracking()
                 .SingleAsync(p => p.Id == pacienteId);
+            Assert.NotEqual(
+                new DateTime(2000, 1, 1, 0, 0, 0, DateTimeKind.Utc).Ticks,
+                fechaCreacion.Ticks);
+
+            Assert.NotEqual(
+                new DateTime(2001, 1, 1, 0, 0, 0, DateTimeKind.Utc).Ticks,
+                fechaRegistro.Ticks);
 
             Assert.NotNull(paciente.FechaModificacion);
 
@@ -138,6 +176,10 @@ public class FechasUtcSqlServerTests
             Assert.Equal(
                 fechaCreacion.Ticks,
                 paciente.FechaCreacion.Ticks);
+
+            Assert.Equal(
+                fechaRegistro.Ticks,
+                paciente.FechaRegistro.Ticks);
 
             Assert.True(
                 paciente.FechaModificacion >= paciente.FechaCreacion);
