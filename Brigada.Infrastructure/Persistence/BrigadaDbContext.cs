@@ -1,5 +1,6 @@
 ﻿using Brigada.Domain.Entities;
 using Microsoft.EntityFrameworkCore;
+using Brigada.Infrastructure.Persistence.Converters;
 
 namespace Brigada.Infrastructure.Persistence;
 
@@ -57,6 +58,13 @@ public class BrigadaDbContext : DbContext
         }
 
         return await base.SaveChangesAsync(cancellationToken);
+    }
+    protected override void ConfigureConventions(
+    ModelConfigurationBuilder configurationBuilder)
+    {
+        configurationBuilder
+            .Properties<DateTime>()
+            .HaveConversion<UtcDateTimeConverter>();
     }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)

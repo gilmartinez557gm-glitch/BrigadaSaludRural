@@ -17,6 +17,7 @@
   <ItemGroup>
     <ProjectReference Include="..\Brigada.Application\Brigada.Application.csproj" />
     <ProjectReference Include="..\Brigada.Domain\Brigada.Domain.csproj" />
+    <ProjectReference Include="..\Brigada.Infrastructure\Brigada.Infrastructure.csproj" />
   </ItemGroup>
 
   <ItemGroup>
