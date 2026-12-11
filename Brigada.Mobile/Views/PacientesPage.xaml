@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<ContentPage
+    x:Class="Brigada.Mobile.Views.PacientesPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    Title="Pacientes"
+    BackgroundColor="#F3F6FA">
+
+    <Grid RowDefinitions="Auto,Auto,*"
+          Padding="20"
+          RowSpacing="18">
+
+        <VerticalStackLayout Spacing="5">
+            <Label Text="PACIENTES"
+                   FontSize="25"
+                   FontAttributes="Bold"
+                   TextColor="#17365D"/>
+
+            <Label Text="Gestión de pacientes de la brigada"
+                   FontSize="14"
+                   TextColor="#64748B"/>
+        </VerticalStackLayout>
+
+        <VerticalStackLayout Grid.Row="1" Spacing="12">
+
+            <SearchBar x:Name="BusquedaPacientes"
+                       Placeholder="Buscar por nombre o DNI..."
+                       BackgroundColor="White"
+                       HeightRequest="48"/>
+
+            <Button Text="+ REGISTRAR PACIENTE"
+                    HeightRequest="54"
+                    BackgroundColor="#176B52"
+                    TextColor="White"
+                    FontAttributes="Bold"
+                    CornerRadius="12"
+                    Clicked="OnRegistrarPacienteClicked"/>
+            
+        </VerticalStackLayout>
+
+        <CollectionView x:Name="ListaPacientes"
+                        Grid.Row="2"
+                        SelectionMode="None">
+
+            <CollectionView.ItemTemplate>
+                <DataTemplate>
+                    <Border BackgroundColor="White"
+                            Stroke="#E2E8F0"
+                            StrokeThickness="1"
+                            Padding="14"
+                            Margin="0,0,0,10">
+
+                        <Border.StrokeShape>
+                            <RoundRectangle CornerRadius="12"/>
+                        </Border.StrokeShape>
+
+                        <VerticalStackLayout Spacing="5">
+
+                            <Label Text="{Binding NombreCompleto}"
+                                   FontSize="16"
+                                   FontAttributes="Bold"
+                                   TextColor="#17365D"/>
+
+                            <Label Text="{Binding Dni, StringFormat='DNI: {0}'}"
+                                   FontSize="13"
+                                   TextColor="#64748B"/>
+
+                            <Label Text="{Binding ComunidadNombre, StringFormat='Comunidad: {0}'}"
+                                   FontSize="13"
+                                   TextColor="#176B52"/>
+
+                        </VerticalStackLayout>
+                    </Border>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+
+            <CollectionView.EmptyView>
+                <VerticalStackLayout VerticalOptions="Center"
+                                     HorizontalOptions="Center"
+                                     Spacing="10">
+
+                    <Label Text="👥"
+                           FontSize="48"
+                           HorizontalOptions="Center"/>
+
+                    <Label Text="No hay pacientes para mostrar"
+                           FontSize="16"
+                           FontAttributes="Bold"
+                           TextColor="#17365D"
+                           HorizontalTextAlignment="Center"/>
+
+                    <Label Text="Los pacientes registrados aparecerán aquí."
+                           FontSize="13"
+                           TextColor="#64748B"
+                           HorizontalTextAlignment="Center"/>
+                </VerticalStackLayout>
+            </CollectionView.EmptyView>
+
+        </CollectionView>
+
+    </Grid>
+</ContentPage>

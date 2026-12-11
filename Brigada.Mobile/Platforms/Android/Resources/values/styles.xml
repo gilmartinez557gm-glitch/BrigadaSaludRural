@@ -1,0 +1,16 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<resources>
+
+	<style name="Maui.MainTheme" parent="Theme.MaterialComponents.DayNight.NoActionBar">
+		<item name="colorPrimary">#176B52</item>
+		<item name="colorPrimaryVariant">#104B3A</item>
+		<item name="colorSecondary">#176B52</item>
+		<item name="android:colorAccent">#176B52</item>
+		<item name="android:windowLightStatusBar">false</item>
+	</style>
+
+	<style name="Maui.SplashTheme" parent="Maui.MainTheme">
+		<item name="android:windowBackground">#512BD4</item>
+	</style>
+
+</resources>

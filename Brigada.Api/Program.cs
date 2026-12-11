@@ -1,7 +1,13 @@
-using Brigada.Infrastructure.Persistence;
-using Microsoft.EntityFrameworkCore;
+using Brigada.Infrastructure.Services.Pacientes;
 using Brigada.Application.Interfaces;
+using Brigada.Infrastructure.Persistence;
 using Brigada.Infrastructure.Services;
+using Brigada.Infrastructure.Services.Auth;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.IdentityModel.Tokens;
+using System.Security.Claims;
+using System.Text;
 
 var builder = WebApplication.CreateBuilder(args);
 var connectionString =
@@ -16,7 +22,51 @@ if (string.IsNullOrWhiteSpace(connectionString))
 // Add services to the container.
 
 builder.Services.AddControllers();
+builder.Services.AddAuthorization();
+
+var jwtSettings = builder.Configuration.GetSection("Jwt");
+var jwtSecret = jwtSettings["SecretKey"];
+
+if (string.IsNullOrWhiteSpace(jwtSecret))
+{
+    throw new InvalidOperationException(
+        "No se encontró la clave JWT.");
+}
+
+if (string.IsNullOrWhiteSpace(jwtSettings["Issuer"]) ||
+    string.IsNullOrWhiteSpace(jwtSettings["Audience"]) ||
+    Encoding.UTF8.GetByteCount(jwtSecret) < 32)
+{
+    throw new InvalidOperationException(
+        "La configuración JWT está incompleta o no es segura.");
+}
+
+builder.Services
+    .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+    .AddJwtBearer(options =>
+    {
+        options.TokenValidationParameters = new TokenValidationParameters
+        {
+            ValidateIssuer = true,
+            ValidIssuer = jwtSettings["Issuer"],
+
+            ValidateAudience = true,
+            ValidAudience = jwtSettings["Audience"],
+
+            ValidateIssuerSigningKey = true,
+            IssuerSigningKey = new SymmetricSecurityKey(
+                Encoding.UTF8.GetBytes(jwtSecret)),
+
+            ValidateLifetime = true,
+            ClockSkew = TimeSpan.FromMinutes(1),
+
+            RoleClaimType = ClaimTypes.Role,
+            NameClaimType = ClaimTypes.Name
+        };
+    });
 builder.Services.AddScoped<IPasswordHasherService, PasswordHasherService>();
+builder.Services.AddScoped<IAuthService, AuthService>();
+builder.Services.AddScoped<IPacienteService, PacienteService>();
 builder.Services.AddScoped<DbInitializer>();
 builder.Services.AddDbContext<BrigadaDbContext>(options =>
     options.UseSqlServer(connectionString)
@@ -26,7 +76,7 @@ builder.Services.AddOpenApi();
 
 var app = builder.Build();
 // Inicialización de usuarios.
-// Se habilitará después de crear y aplicar la migración.
+// Se habilitará únicamente cuando sea necesario.
 
 // using (var scope = app.Services.CreateScope())
 // {
@@ -42,9 +92,14 @@ if (app.Environment.IsDevelopment())
     app.MapOpenApi();
 }
 
-app.UseHttpsRedirection();
+if (!app.Environment.IsDevelopment())
+{
+    app.UseHttpsRedirection();
+}
 
+app.UseAuthentication();
 app.UseAuthorization();
+
 
 app.MapControllers();
 

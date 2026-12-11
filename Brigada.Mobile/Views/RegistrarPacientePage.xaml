@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<ContentPage
+    x:Class="Brigada.Mobile.Views.RegistrarPacientePage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    Title="Registrar paciente"
+    BackgroundColor="#F3F6FA">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="20" Spacing="16">
+
+            <Label Text="NUEVO PACIENTE"
+                   FontSize="24"
+                   FontAttributes="Bold"
+                   TextColor="#17365D"/>
+
+            <Label Text="Completa la información del paciente."
+                   FontSize="14"
+                   TextColor="#64748B"/>
+
+            <Label Text="Nombre completo *"
+                   FontAttributes="Bold"
+                   TextColor="#334155"/>
+
+            <Entry x:Name="NombreEntry"
+                   Placeholder="Nombre y apellidos"
+                   BackgroundColor="White"
+                   MaxLength="120"/>
+
+            <Label Text="DNI"
+                   FontAttributes="Bold"
+                   TextColor="#334155"/>
+
+            <Entry x:Name="DniEntry"
+                   Placeholder="Número de identidad"
+                   Keyboard="Numeric"
+                   BackgroundColor="White"
+                   MaxLength="15"/>
+
+            <Label Text="Fecha de nacimiento *"
+                   FontAttributes="Bold"
+                   TextColor="#334155"/>
+
+            <DatePicker x:Name="FechaNacimientoPicker"
+                        BackgroundColor="White"/>
+
+            <Label Text="Sexo *"
+                   FontAttributes="Bold"
+                   TextColor="#334155"/>
+
+            <Picker x:Name="SexoPicker"
+                    Title="Seleccionar sexo"
+                    BackgroundColor="White">
+                <Picker.Items>
+                    <x:String>Femenino</x:String>
+                    <x:String>Masculino</x:String>
+                </Picker.Items>
+            </Picker>
+
+            <Label Text="Comunidad *"
+                   FontAttributes="Bold"
+                   TextColor="#334155"/>
+
+            <Picker x:Name="ComunidadPicker"
+                    Title="Cargando comunidades..."
+                    BackgroundColor="White"
+                    ItemDisplayBinding="{Binding Nombre}"/>
+
+            <Label Text="Teléfono"
+                   FontAttributes="Bold"
+                   TextColor="#334155"/>
+
+            <Entry x:Name="TelefonoEntry"
+                   Placeholder="Número de teléfono"
+                   Keyboard="Telephone"
+                   BackgroundColor="White"
+                   MaxLength="9"/>
+
+            <Label Text="Alergias"
+                   FontAttributes="Bold"
+                   TextColor="#334155"/>
+
+            <Editor x:Name="AlergiasEditor"
+                    Placeholder="Describir alergias, si existen"
+                    BackgroundColor="White"
+                    AutoSize="TextChanges"
+                    MaxLength="300"
+                    HeightRequest="90"/>
+
+            <Button Text="GUARDAR PACIENTE"
+                    HeightRequest="54"
+                    BackgroundColor="#176B52"
+                    TextColor="White"
+                    FontAttributes="Bold"
+                    CornerRadius="12"
+                    Clicked="OnGuardarClicked"/>
+
+            <Button Text="CANCELAR"
+                    HeightRequest="48"
+                    BackgroundColor="#E2E8F0"
+                    TextColor="#334155"
+                    CornerRadius="12"
+                    Clicked="OnCancelarClicked"/>
+
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>
