@@ -41,30 +41,35 @@
 
 
             <Button
+                x:Name="PacientesButton"
                 Text="PACIENTES"
                 HeightRequest="58"
                 BackgroundColor="#176B52"
                 TextColor="White"
                 FontAttributes="Bold"
                 CornerRadius="12"
-                Clicked="OnPacientesClicked" />
+                />
 
 
             <Button
+                x:Name="RegistrarAtencionButton"
                 Text="REGISTRAR ATENCIÓN"
                 HeightRequest="58"
                 BackgroundColor="#176B52"
                 TextColor="White"
                 FontAttributes="Bold"
-                CornerRadius="12" />
+                CornerRadius="12"
+                />
 
             <Button
-                Text="SINCRONIZACIÓN"
+                x:Name="SincronizacionButton"
+                Text="SINCRONIZACIÓN · PENDIENTE"
                 HeightRequest="58"
                 BackgroundColor="#245B91"
                 TextColor="White"
                 FontAttributes="Bold"
-                CornerRadius="12" />
+                CornerRadius="12"
+                Clicked="OnSincronizacionClicked" />
 
             <Button
                 Text="CERRAR SESIÓN"
@@ -78,3 +83,6 @@
         </VerticalStackLayout>
     </ScrollView>
 </ContentPage>
+
+
+

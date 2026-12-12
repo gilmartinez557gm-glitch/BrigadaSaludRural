@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<ContentPage x:Class="Brigada.Mobile.Views.AtencionesPage"
+             xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             Title="Atenciones" BackgroundColor="#F3F6FA">
+    <ScrollView>
+        <VerticalStackLayout Padding="20" Spacing="12">
+            <Label Text="REGISTRAR ATENCIÓN" FontSize="23" FontAttributes="Bold" TextColor="#17365D" />
+            <Label Text="Los datos se guardan en el servidor y quedan asociados a tu usuario." FontSize="13" TextColor="#64748B" />
+            <Picker x:Name="PacientePicker" Title="Selecciona un paciente" ItemDisplayBinding="{Binding NombreCompleto}" SelectedIndexChanged="OnPacienteChanged" />
+            <DatePicker x:Name="FechaPicker" />
+            <VerticalStackLayout Spacing="8">
+                <Entry x:Name="SistolicaEntry" Placeholder="Presión sistólica" Keyboard="Numeric" />
+                <Entry x:Name="DiastolicaEntry" Placeholder="Presión diastólica" Keyboard="Numeric" />
+                <Entry x:Name="TemperaturaEntry" Placeholder="Temperatura °C" Keyboard="Numeric" />
+                <Entry x:Name="PesoEntry" Placeholder="Peso kg" Keyboard="Numeric" />
+            </VerticalStackLayout>
+            <Entry x:Name="MotivoEntry" Placeholder="Motivo de consulta" />
+            <Entry x:Name="DiagnosticoEntry" Placeholder="Diagnóstico" />
+            <Entry x:Name="TratamientoEntry" Placeholder="Tratamiento" />
+            <Label Text="Próximo control (opcional)" FontSize="13" TextColor="#64748B" />
+            <DatePicker x:Name="ControlPicker" />
+            <Button Text="GUARDAR ATENCIÓN" Clicked="OnGuardarClicked" HeightRequest="52" BackgroundColor="#176B52" TextColor="White" FontAttributes="Bold" CornerRadius="12" />
+            <Label Text="HISTORIAL DEL PACIENTE" FontSize="18" FontAttributes="Bold" TextColor="#17365D" Margin="0,16,0,0" />
+            <CollectionView x:Name="HistorialLista" HeightRequest="320" EmptyView="Aún no hay atenciones para este paciente.">
+                <CollectionView.ItemTemplate>
+                    <DataTemplate>
+                        <Border BackgroundColor="White" Stroke="#E2E8F0" Padding="12" Margin="0,0,0,8">
+                            <Border.StrokeShape><RoundRectangle CornerRadius="10" /></Border.StrokeShape>
+                            <VerticalStackLayout Spacing="4">
+                                <Label Text="{Binding FechaAtencion, StringFormat='{0:dd/MM/yyyy}'}" FontAttributes="Bold" TextColor="#17365D" />
+                                <Label Text="{Binding Motivo, StringFormat='Motivo: {0}'}" FontSize="13" />
+                                <Label Text="{Binding Diagnostico, StringFormat='Diagnóstico: {0}'}" FontSize="13" />
+                                <Label Text="{Binding TieneAlerta, StringFormat='Alerta clínica: {0}'}" FontSize="13" TextColor="#B43B3B" />
+                            </VerticalStackLayout>
+                        </Border>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

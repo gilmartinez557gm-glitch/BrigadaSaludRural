@@ -1,4 +1,4 @@
-﻿using Brigada.Mobile.Views;
+using Brigada.Mobile.Views;
 
 namespace Brigada.Mobile;
 
@@ -20,9 +20,14 @@ public partial class AppShell : Shell
             typeof(PacientesPage)
         );
 
+        Routing.RegisterRoute(nameof(AtencionesPage), typeof(AtencionesPage));
+
         Routing.RegisterRoute(
             nameof(RegistrarPacientePage),
             typeof(RegistrarPacientePage)
         );
     }
 }
+
+
+

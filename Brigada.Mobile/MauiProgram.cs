@@ -1,4 +1,4 @@
-﻿using Brigada.Mobile.Services;
+using Brigada.Mobile.Services;
 using Brigada.Mobile.Views;
 using Microsoft.Extensions.Logging;
 
@@ -24,10 +24,14 @@ public static class MauiProgram
         });
 
         builder.Services.AddSingleton<AuthApiService>();
+        builder.Services.AddSingleton<LocalAtencionQueue>();
         builder.Services.AddSingleton<PacientesApiService>();
+        builder.Services.AddSingleton<AtencionesApiService>();
+        builder.Services.AddSingleton<SyncService>();
         builder.Services.AddSingleton<MainPage>();
         builder.Services.AddSingleton<InicioPage>();
         builder.Services.AddSingleton<PacientesPage>();
+        builder.Services.AddSingleton<AtencionesPage>();
         builder.Services.AddSingleton<RegistrarPacientePage>();
         builder.Services.AddSingleton<AppShell>();
 
@@ -39,3 +43,4 @@ public static class MauiProgram
         return builder.Build();
     }
 }
+

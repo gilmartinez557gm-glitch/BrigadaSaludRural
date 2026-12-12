@@ -1,4 +1,5 @@
 using Brigada.Infrastructure.Services.Pacientes;
+using Brigada.Infrastructure.Services.Atenciones;
 using Brigada.Application.Interfaces;
 using Brigada.Infrastructure.Persistence;
 using Brigada.Infrastructure.Services;
@@ -67,6 +68,7 @@ builder.Services
 builder.Services.AddScoped<IPasswordHasherService, PasswordHasherService>();
 builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<IPacienteService, PacienteService>();
+builder.Services.AddScoped<IAtencionService, AtencionService>();
 builder.Services.AddScoped<DbInitializer>();
 builder.Services.AddDbContext<BrigadaDbContext>(options =>
     options.UseSqlServer(connectionString)
@@ -104,3 +106,4 @@ app.UseAuthorization();
 app.MapControllers();
 
 app.Run();
+
