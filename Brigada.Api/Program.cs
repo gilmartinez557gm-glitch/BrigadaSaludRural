@@ -6,6 +6,8 @@ using Brigada.Infrastructure.Services;
 using Brigada.Infrastructure.Services.Auth;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.HttpOverrides;
+using Microsoft.AspNetCore.RateLimiting;
+using System.Threading.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using System.Security.Claims;
@@ -34,6 +36,35 @@ if (string.IsNullOrWhiteSpace(connectionString))
 // Add services to the container.
 
 builder.Services.AddControllers();
+
+// Límite de intentos de inicio de sesión por dirección IP
+// (política de seguridad, sección 17).
+builder.Services.AddRateLimiter(options =>
+{
+    options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+
+    options.OnRejected = async (context, cancellationToken) =>
+    {
+        await context.HttpContext.Response.WriteAsJsonAsync(
+            new
+            {
+                mensaje = "Demasiados intentos de inicio de sesión. "
+                    + "Intente nuevamente dentro de un minuto."
+            },
+            cancellationToken);
+    };
+
+    options.AddPolicy("login", httpContext =>
+        RateLimitPartition.GetSlidingWindowLimiter(
+            httpContext.Connection.RemoteIpAddress?.ToString() ?? "desconocida",
+            _ => new SlidingWindowRateLimiterOptions
+            {
+                PermitLimit = 10,
+                Window = TimeSpan.FromMinutes(1),
+                SegmentsPerWindow = 6,
+                QueueLimit = 0
+            }));
+});
 builder.Services.AddAuthorization();
 
 var jwtSettings = builder.Configuration.GetSection("Jwt");
@@ -90,6 +121,9 @@ builder.Services.AddOpenApi();
 var app = builder.Build();
 
 // Railway termina HTTPS en su proxy; se respetan sus encabezados.
+// ForwardLimit = 1 (valor por defecto) toma solo la IP que agrega el
+// proxy de Railway, así un cliente no puede falsear su IP para saltarse
+// el límite de intentos.
 var encabezadosProxy = new ForwardedHeadersOptions
 {
     ForwardedHeaders = ForwardedHeaders.XForwardedFor |
@@ -128,6 +162,8 @@ if (!app.Environment.IsDevelopment())
 {
     app.UseHttpsRedirection();
 }
+
+app.UseRateLimiter();
 
 app.UseAuthentication();
 app.UseAuthorization();

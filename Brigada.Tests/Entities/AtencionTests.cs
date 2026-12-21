@@ -98,4 +98,23 @@ public class AtencionTests
 
 
 
+
+    // Protocolo SESAL PT33:2018: alerta si sistólica >= 140 O diastólica >= 90.
+    [Theory]
+    [InlineData(140, 89, true)]
+    [InlineData(139, 90, true)]
+    [InlineData(139, 89, false)]
+    [InlineData(120, 80, false)]
+    public void TieneAlerta_UsaUmbral140O90(
+        int sistolica, int diastolica, bool esperado)
+    {
+        var atencion = new Atencion
+        {
+            TemperaturaC = 36.5m,
+            PresionSistolica = sistolica,
+            PresionDiastolica = diastolica
+        };
+
+        Assert.Equal(esperado, atencion.TieneAlerta);
+    }
 }
