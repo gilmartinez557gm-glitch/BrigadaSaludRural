@@ -2,15 +2,15 @@
 using Brigada.Domain.Enums;
 using Brigada.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Data.SqlClient;
+using Npgsql;
 
 namespace Brigada.Tests.Persistence;
 
-public sealed class SqlServerFactAttribute : FactAttribute
+public sealed class PostgresFactAttribute : FactAttribute
 {
     public const string Variable = "BRIGADA_TEST_CONNECTION";
 
-    public SqlServerFactAttribute()
+    public PostgresFactAttribute()
     {
         var cadena = Environment.GetEnvironmentVariable(Variable);
 
@@ -22,14 +22,14 @@ public sealed class SqlServerFactAttribute : FactAttribute
 
         try
         {
-            var conexion = new SqlConnectionStringBuilder(cadena);
+            var conexion = new NpgsqlConnectionStringBuilder(cadena);
 
             if (!string.Equals(
-                conexion.InitialCatalog,
-                "BrigadaSaludRural_Pruebas",
+                conexion.Database,
+                "brigadasaludrural_pruebas",
                 StringComparison.OrdinalIgnoreCase))
             {
-                Skip = "La base debe ser exactamente BrigadaSaludRural_Pruebas.";
+                Skip = "La base debe ser exactamente brigadasaludrural_pruebas.";
             }
         }
         catch (ArgumentException)
@@ -39,21 +39,22 @@ public sealed class SqlServerFactAttribute : FactAttribute
     }
 }
 
-public class FechasUtcSqlServerTests
+public class FechasUtcPostgresTests
 {
     private static BrigadaDbContext CrearContexto() =>
         new(new DbContextOptionsBuilder<BrigadaDbContext>()
-            .UseSqlServer(
+            .UseNpgsql(
                 Environment.GetEnvironmentVariable(
-                    SqlServerFactAttribute.Variable))
+                    PostgresFactAttribute.Variable))
             .Options);
 
-    [SqlServerFact]
+    [PostgresFact]
     public async Task Guardar_y_leer_conserva_el_mismo_instante_UTC()
     {
         var instante = new DateTime(
             2026, 12, 7, 21, 49, 12, DateTimeKind.Utc)
-            .AddTicks(1234567);
+            // PostgreSQL guarda microsegundos (6 decimales), no ticks de 100 ns.
+            .AddTicks(1234560);
 
         var pacienteId = Guid.NewGuid();
         var atencionId = Guid.NewGuid();
