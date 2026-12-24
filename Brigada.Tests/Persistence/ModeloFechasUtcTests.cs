@@ -10,11 +10,11 @@ namespace Brigada.Tests.Persistence;
 public class ModeloFechasUtcTests
 {
 
-    private static BrigadaDbContext CrearContextoSqlServer()
+    private static BrigadaDbContext CrearContextoPostgres()
     {
         var options = new DbContextOptionsBuilder<BrigadaDbContext>()
-            .UseSqlServer(
-                "Server=localhost\\SQLEXPRESS;Database=ModeloPrueba;Trusted_Connection=True;TrustServerCertificate=True")
+            // Solo se construye el modelo; no se abre conexión.
+            .UseNpgsql("Host=localhost;Database=modelo_prueba")
             .Options;
 
         return new BrigadaDbContext(options);
@@ -30,9 +30,9 @@ public class ModeloFechasUtcTests
     }
 
     [Fact]
-    public void DateTime_y_DateTime_anulable_usan_el_conversor_UTC_y_datetime2()
+    public void DateTime_y_DateTime_anulable_usan_el_conversor_UTC_y_timestamptz()
     {
-        using var context = CrearContextoSqlServer();
+        using var context = CrearContextoPostgres();
 
         var fechas = context.Model.GetEntityTypes()
             .SelectMany(e => e.GetProperties())
@@ -49,14 +49,14 @@ public class ModeloFechasUtcTests
             Assert.IsType<UtcDateTimeConverter>(
                 propiedad.GetValueConverter());
 
-            Assert.Equal("datetime2", propiedad.GetColumnType());
+            Assert.Equal("timestamp with time zone", propiedad.GetColumnType());
         });
     }
 
     [Fact]
     public void DateOnly_no_tiene_conversor_y_conserva_tipo_date()
     {
-        using var context = CrearContextoSqlServer();
+        using var context = CrearContextoPostgres();
 
         var fechas = context.Model.GetEntityTypes()
             .SelectMany(e => e.GetProperties())

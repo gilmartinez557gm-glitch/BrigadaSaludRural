@@ -125,7 +125,7 @@ public class BrigadaDbContext : DbContext
         modelBuilder.Entity<Paciente>()
             .HasIndex(p => p.Dni)
             .IsUnique()
-            .HasFilter("[Dni] IS NOT NULL");
+            .HasFilter("\"Dni\" IS NOT NULL");
 
         modelBuilder.Entity<Paciente>()
             .Property(p => p.NombreCompleto)
@@ -142,7 +142,7 @@ public class BrigadaDbContext : DbContext
 
         modelBuilder.Entity<Paciente>()
             .Property(p => p.FotoBase64)
-            .HasColumnType("nvarchar(max)")
+            .HasColumnType("text")
             .IsRequired();
 
         // Tipos de fecha de Paciente
@@ -152,20 +152,20 @@ public class BrigadaDbContext : DbContext
 
         modelBuilder.Entity<Paciente>()
             .Property(p => p.FechaRegistro)
-            .HasColumnType("datetime2");
+            .HasColumnType("timestamp with time zone");
 
         modelBuilder.Entity<Paciente>()
             .Property(p => p.FechaCreacion)
-            .HasColumnType("datetime2");
+            .HasColumnType("timestamp with time zone");
 
         modelBuilder.Entity<Paciente>()
             .Property(p => p.FechaModificacion)
-            .HasColumnType("datetime2");
+            .HasColumnType("timestamp with time zone");
 
         // Tipos de fecha de Atención
         modelBuilder.Entity<Atencion>()
             .Property(a => a.FechaAtencion)
-            .HasColumnType("datetime2");
+            .HasColumnType("timestamp with time zone");
 
         modelBuilder.Entity<Atencion>()
             .Property(a => a.ProximoControl)
@@ -173,11 +173,11 @@ public class BrigadaDbContext : DbContext
 
         modelBuilder.Entity<Atencion>()
             .Property(a => a.FechaCreacion)
-            .HasColumnType("datetime2");
+            .HasColumnType("timestamp with time zone");
 
         modelBuilder.Entity<Atencion>()
             .Property(a => a.FechaModificacion)
-            .HasColumnType("datetime2");
+            .HasColumnType("timestamp with time zone");
 
         // Configuración de Comunidad
         modelBuilder.Entity<Comunidad>()
